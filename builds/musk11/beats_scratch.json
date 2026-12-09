@@ -1,0 +1,164 @@
+[
+ {
+  "id": "hook1",
+  "t0": 0.4,
+  "t1": 2.387,
+  "say": "This timeline is going viral."
+ },
+ {
+  "id": "hook2",
+  "t0": 2.387,
+  "t1": 7.04,
+  "say": "By 2036: a billion robots, nobody has to work, and money stops mattering."
+ },
+ {
+  "id": "pitch",
+  "t0": 7.04,
+  "t1": 12.027,
+  "say": "And the post it came from? It ends by selling you an Amazon course."
+ },
+ {
+  "id": "intro",
+  "t0": 12.027,
+  "t1": 13.647,
+  "say": "Here's the timeline."
+ },
+ {
+  "id": "y0",
+  "t0": 13.647,
+  "t1": 16.3,
+  "say": "Twenty twenty-six: AI smarter than any human"
+ },
+ {
+  "id": "y1",
+  "t0": 16.3,
+  "t1": 18.953,
+  "say": "Twenty twenty-seven: AI takes over office work"
+ },
+ {
+  "id": "y2",
+  "t0": 18.953,
+  "t1": 21.607,
+  "say": "Twenty twenty-eight: No human out-codes the machine"
+ },
+ {
+  "id": "y3",
+  "t0": 21.607,
+  "t1": 23.927,
+  "say": "Twenty twenty-nine: Robots beat top surgeons"
+ },
+ {
+  "id": "y4",
+  "t0": 23.927,
+  "t1": 26.913,
+  "say": "Twenty thirty: AI smarter than all humans combined"
+ },
+ {
+  "id": "y5",
+  "t0": 26.913,
+  "t1": 29.233,
+  "say": "Twenty thirty-one: 100 million humanoid robots"
+ },
+ {
+  "id": "y6",
+  "t0": 29.233,
+  "t1": 31.553,
+  "say": "Twenty thirty-two: The world economy doubles"
+ },
+ {
+  "id": "y7",
+  "t0": 31.553,
+  "t1": 33.873,
+  "say": "Twenty thirty-three: Retirement savings stop mattering"
+ },
+ {
+  "id": "y8",
+  "t0": 33.873,
+  "t1": 36.093,
+  "say": "Twenty thirty-four: Universal high income"
+ },
+ {
+  "id": "y9",
+  "t0": 36.093,
+  "t1": 38.313,
+  "say": "Twenty thirty-five: Work becomes optional"
+ },
+ {
+  "id": "y10",
+  "t0": 38.313,
+  "t1": 41.3,
+  "say": "Twenty thirty-six: A billion robots. Money stops mattering."
+ },
+ {
+  "id": "twist",
+  "t0": 41.3,
+  "t1": 45.287,
+  "say": "Here's the twist: Elon Musk really did say most of it."
+ },
+ {
+  "id": "r0",
+  "t0": 45.287,
+  "t1": 51.607,
+  "say": "London, 2023, next to the British Prime Minister: “There will come a point where no job is needed.”"
+ },
+ {
+  "id": "r1",
+  "t0": 51.607,
+  "t1": 55.127,
+  "say": "Paris, 2024: “Universal high income, not universal basic income.”"
+ },
+ {
+  "id": "r2",
+  "t0": 55.127,
+  "t1": 58.78,
+  "say": "Washington, 2025: “My prediction is that work will be optional.”"
+ },
+ {
+  "id": "r3",
+  "t0": 58.78,
+  "t1": 66.1,
+  "say": "And last week, at Tesla’s shareholder meeting, he said Optimus robots could one day be about eighty percent of Tesla’s revenue."
+ },
+ {
+  "id": "left",
+  "t0": 66.1,
+  "t1": 68.42,
+  "say": "Now, what the post left out."
+ },
+ {
+  "id": "c0",
+  "t0": 68.42,
+  "t1": 75.407,
+  "say": "One: the dates. That neat year-by-year schedule comes from a viral thread. Musk’s own words: “maybe it’s ten, twenty years.”"
+ },
+ {
+  "id": "c1",
+  "t0": 75.407,
+  "t1": 83.393,
+  "say": "Two: the warning. He calls this the good scenario, about eighty percent likely. In the bad one, he says, all bets are off."
+ },
+ {
+  "id": "c2",
+  "t0": 83.393,
+  "t1": 88.713,
+  "say": "Three: the seller. The man predicting a robot future is the man selling the robot."
+ },
+ {
+  "id": "kick",
+  "t0": 88.713,
+  "t1": 92.7,
+  "say": "So when someone shows you the future, check what they're selling."
+ },
+ {
+  "id": "due",
+  "t0": 92.7,
+  "t1": 96.687,
+  "say": "The first prediction is due before New Year's. We'll grade it."
+ },
+ {
+  "id": "end",
+  "t0": 96.687,
+  "t1": 100.207,
+  "say": "The truth may not be your reality."
+ }
+]

@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(node_modules/@fontsource/orbitron/files/orbitron-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Orb;src:url(node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Arc;src:url(node_modules/@fontsource/archivo/files/archivo-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Arc;src:url(node_modules/@fontsource/archivo/files/archivo-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Arc;src:url(node_modules/@fontsource/archivo/files/archivo-latin-800-normal.woff2);font-weight:800}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,C=document.getElementById('c'),X=C.getContext('2d');
+const P={ink:'#0B0618',pink:'#FF2E97',cyan:'#2DE2E6',org:'#FF9F1C',cream:'#F6F0E8',green:'#3DFF8A',red:'#FF3B3B',violet:'#2A1250'};
+// ---------- script beats ----------
+const RATE=3.0, GAP=0.32;
+const B=[]; let T=0.4;
+const OVR=window.__BEATS?Object.fromEntries(window.__BEATS.map(x=>[x.id,x])):null; // re-timed to the real voice read
+function beat(id,say,extra={}){if(OVR&&OVR[id]){const o=OVR[id];B.push(Object.assign({id,say,t0:o.t0,t1:o.t1},extra));T=o.t1;return;}const w=say.split(/\s+/).length;const d=Math.max(extra.min||1.5,w/RATE)+GAP;B.push(Object.assign({id,say,t0:T,t1:T+d},extra));T+=d;}
+beat('hook1','This timeline is going viral.');
+beat('hook2','By 2036: a billion robots, nobody has to work, and money stops mattering.');
+beat('pitch','And the post it came from? It ends by selling you an Amazon course.');
+beat('intro',"Here's the timeline.",{min:1.3});
+const YRS=[[2026,'AI smarter than any human','brain'],[2027,'AI takes over office work','desk'],[2028,'No human out-codes the machine','code'],[2029,'Robots beat top surgeons','scalpel'],[2030,'AI smarter than all humans combined','globe'],[2031,'100 million humanoid robots','bots'],[2032,'The world economy doubles','chart'],[2033,'Retirement savings stop mattering','piggy'],[2034,'Universal high income','cash'],[2035,'Work becomes optional','toggle'],[2036,'A billion robots. Money stops mattering.','coin']];
+const SAYN={2026:'Twenty twenty-six',2027:'Twenty twenty-seven',2028:'Twenty twenty-eight',2029:'Twenty twenty-nine',2030:'Twenty thirty',2031:'Twenty thirty-one',2032:'Twenty thirty-two',2033:'Twenty thirty-three',2034:'Twenty thirty-four',2035:'Twenty thirty-five',2036:'Twenty thirty-six'};
+YRS.forEach(([y,l,ic],i)=>beat('y'+i,SAYN[y]+': '+l,{year:y,line:l,icon:ic,yi:i,min:1.9}));
+beat('twist',"Here's the twist: Elon Musk really did say most of it.",{min:3});
+const RC=[
+ ['LONDON · NOV 2, 2023','with the UK Prime Minister','“There will come a point where no job is needed.”','London, 2023, next to the British Prime Minister: “There will come a point where no job is needed.”','CNBC · TIME'],
+ ['PARIS · MAY 2024','VivaTech','“Universal high income — not universal basic income.”','Paris, 2024: “Universal high income, not universal basic income.”','FOX BUSINESS · FORTUNE'],
+ ['WASHINGTON · NOV 19, 2025','US–Saudi Investment Forum','“My prediction is that work will be optional.”','Washington, 2025: “My prediction is that work will be optional.”','FOX BUSINESS · GULF NEWS'],
+ ['TESLA MEETING · DEC 2026','Giga Texas','Optimus: about 80% of Tesla’s future revenue','And last week, at Tesla’s shareholder meeting, he said Optimus robots could one day be about eighty percent of Tesla’s revenue.','NOT A TESLA APP · BLOOMBERG']];
+RC.forEach((r,i)=>beat('r'+i,r[3],{rc:r,ri:i,min:3.2}));
+beat('left','Now, what the post left out.',{min:1.8});
+const CUT=[['1','THE DATES','That neat year-by-year schedule came from a viral thread.','His words: “maybe it’s 10, 20 years”','One: the dates. That neat year-by-year schedule comes from a viral thread. Musk’s own words: “maybe it’s ten, twenty years.”'],
+ ['2','THE WARNING','He calls this the good scenario: “probably 80% likely.”','The bad one? “All bets are off.”','Two: the warning. He calls this the good scenario, about eighty percent likely. In the bad one, he says, all bets are off.'],
+ ['3','THE SELLER','The man predicting a robot future…','…is the man selling the robot.','Three: the seller. The man predicting a robot future is the man selling the robot.']];
+CUT.forEach((c,i)=>beat('c'+i,c[4],{cut:c,ci:i,min:3}));
+beat('kick',"So when someone shows you the future, check what they're selling.",{min:3});
+beat('due',"The first prediction is due before New Year's. We'll grade it.",{min:3});
+beat('end','The truth may not be your reality.',{min:3.2});
+const DUR=T+0.6;
+window.DUR=DUR; window.BEATS=B.map(b=>({id:b.id,t0:+b.t0.toFixed(3),t1:+b.t1.toFixed(3),say:b.say}));
+// ---------- helpers ----------
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3), eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const back=t=>{t=cl(t);const c1=1.9,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+const spring=t=>{t=cl(t);return 1-Math.cos(t*Math.PI*3.2)*Math.exp(-t*6)};
+function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath();}
+function wrap(txt,maxW){const ws=txt.split(' ');const L=[];let cur='';for(const w of ws){const t2=cur?cur+' '+w:w;if(X.measureText(t2).width>maxW&&cur){L.push(cur);cur=w}else cur=t2}if(cur)L.push(cur);return L;}
+function font(f,sz,wt){X.font=`${wt} ${sz}px ${f}`;}
+function textBlock(txt,x,y,maxW,sz,f='Arc',wt=800,col=P.cream,lh=1.12,align='left'){font(f,sz,wt);X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';const L=wrap(txt,maxW);L.forEach((l,i)=>X.fillText(l,x,y+i*sz*lh));return L.length*sz*lh;}
+// sticker: white die-cut border + colored body, slight rotation, pop-in
+function sticker(cx,cy,w,h,rot,p,body,draw){if(p<=0)return;const s=back(p);X.save();X.translate(cx,cy);X.rotate(rot*(1-0.15*(1-cl(p))));X.scale(s,s);
+ X.shadowColor='rgba(0,0,0,.55)';X.shadowBlur=30;X.shadowOffsetY=14;rr(-w/2-12,-h/2-12,w+24,h+24,30);X.fillStyle=P.cream;X.fill();X.shadowColor='transparent';
+ rr(-w/2,-h/2,w,h,22);X.fillStyle=body;X.fill();draw&&draw(w,h);X.restore();}
+function stamp(cx,cy,txt,col,p,rot=-0.18,sz=96){if(p<=0)return;const s=1+2.2*(1-eo(p*1.6));X.save();X.translate(cx,cy);X.rotate(rot);X.scale(s,s);X.globalAlpha=cl(p*3)*0.95;font('Orb',sz,900);const w=X.measureText(txt).width+60;X.strokeStyle=col;X.lineWidth=10;rr(-w/2,-sz*0.85,w,sz*1.5,16);X.stroke();X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(txt,0,-sz*0.08);X.restore();}
+// ---------- background: synthwave horizon ----------
+function bg(t,hue=0,zoom=1){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05020D');g.addColorStop(.42,'#1A0A3A');g.addColorStop(.6,'#3A0F4F');g.addColorStop(.61,'#0B0618');g.addColorStop(1,'#05020D');X.fillStyle=g;X.fillRect(0,0,W,H);
+ // stars
+ for(let i=0;i<70;i++){const sx=(i*197.3)%W,sy=(i*331.7)%(H*.55);X.globalAlpha=.25+.35*Math.sin(t*1.3+i);X.fillStyle=P.cream;X.fillRect(sx,sy,2,2);}X.globalAlpha=1;
+ // sun
+ const hy=H*.605, sr=230*zoom;X.save();X.beginPath();X.arc(W/2,hy-40,sr,Math.PI,0);X.closePath();X.clip();const sg=X.createLinearGradient(0,hy-40-sr,0,hy);sg.addColorStop(0,P.org);sg.addColorStop(1,P.pink);X.fillStyle=sg;X.fillRect(0,hy-40-sr,W,sr+40);
+ X.fillStyle='#1A0A3A';for(let k=0;k<7;k++){const yy=hy-60-k*k*4.6-k*10;X.fillRect(0,yy+((t*20)%12),W,4+k*.6);}X.restore();
+ // grid floor
+ X.save();X.beginPath();X.rect(0,hy,W,H-hy);X.clip();X.strokeStyle=hue?P.cyan:P.pink;X.lineWidth=2;X.globalAlpha=.55;
+ for(let i=-14;i<=14;i++){X.beginPath();X.moveTo(W/2+i*18,hy);X.lineTo(W/2+i*190*zoom,H);X.stroke();}
+ const sp=(t*0.6)%1;for(let k=0;k<16;k++){const z=(k+sp)/16;const yy=hy+Math.pow(z,2.3)*(H-hy);X.globalAlpha=.15+.5*z;X.beginPath();X.moveTo(0,yy);X.lineTo(W,yy);X.stroke();}
+ X.restore();X.globalAlpha=1;
+ const v=X.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');X.fillStyle=v;X.fillRect(0,0,W,H);}
+// ---------- the year dial ----------
+function dial(t,yearF,p){if(p<=0)return;const cx=W/2,cy=800,R=320;X.save();X.globalAlpha=cl(p);
+ // ring draws itself
+ X.lineWidth=6;X.strokeStyle=P.cyan;X.shadowColor=P.cyan;X.shadowBlur=24;X.beginPath();X.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*eo(p));X.stroke();
+ X.lineWidth=2;X.globalAlpha=cl(p)*.5;X.beginPath();X.arc(cx,cy,R-40,0,Math.PI*2);X.stroke();X.globalAlpha=cl(p);X.shadowBlur=0;
+ const step=Math.PI*2/14;const rot=-(yearF)*step;
+ for(let i=0;i<11;i++){const a=-Math.PI/2+i*step+rot;const on=Math.abs(i-yearF)<.5;const tx=cx+Math.cos(a)*(R+64),ty=cy+Math.sin(a)*(R+64);
+  X.strokeStyle=on?P.pink:P.cyan;X.lineWidth=on?8:3;X.beginPath();X.moveTo(cx+Math.cos(a)*(R-20),cy+Math.sin(a)*(R-20));X.lineTo(cx+Math.cos(a)*(R+18),cy+Math.sin(a)*(R+18));X.stroke();
+  if(ty<cy+R+70&&ty>cy-R-120){font('Orb',on?40:28,on?900:700);X.fillStyle=on?P.pink:'rgba(246,240,232,.55)';X.textAlign='center';X.textBaseline='middle';X.fillText(2026+i,tx,ty);} }
+ // pointer
+ X.fillStyle=P.pink;X.beginPath();X.moveTo(cx,cy-R-8);X.lineTo(cx-18,cy-R-40);X.lineTo(cx+18,cy-R-40);X.closePath();X.fill();
+ X.restore();}
+// ---------- icons (line-drawn) ----------
+function icon(k,x,y,s,p){X.save();X.translate(x,y);X.scale(s,s);X.strokeStyle=P.ink;X.fillStyle=P.ink;X.lineWidth=7;X.lineCap='round';X.lineJoin='round';const d=eo(p);
+ X.setLineDash([400]);X.lineDashOffset=400*(1-d);
+ const L=(pts)=>{X.beginPath();pts.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.stroke();};
+ const Cc=(cx,cy,r,a0=0,a1=Math.PI*2)=>{X.beginPath();X.arc(cx,cy,r,a0,a1);X.stroke();};
+ switch(k){
+ case 'brain':Cc(-14,0,30,Math.PI*.5,Math.PI*1.5);Cc(14,0,30,-Math.PI*.5,Math.PI*.5);L([[-14,-30],[14,-30]]);L([[-14,30],[14,30]]);L([[0,-30],[0,30]]);L([[-24,-8],[-8,-8]]);L([[8,10],[24,10]]);break;
+ case 'desk':X.strokeRect(-40,-34,80,52);L([[-12,18],[-18,36]]);L([[12,18],[18,36]]);L([[-30,36],[30,36]]);L([[-38,-34],[38,18]]);break;
+ case 'code':L([[-20,-22],[-42,0],[-20,22]]);L([[20,-22],[42,0],[20,22]]);L([[8,-30],[-8,30]]);break;
+ case 'scalpel':L([[-40,30],[16,-26]]);L([[16,-26],[38,-34],[30,-12],[16,-26]]);L([[-34,40],[-46,28]]);break;
+ case 'globe':Cc(0,0,38);X.beginPath();X.ellipse(0,0,16,38,0,0,Math.PI*2);X.stroke();L([[-38,0],[38,0]]);L([[-32,-18],[32,-18]]);L([[-32,18],[32,18]]);break;
+ case 'bots':for(let i=-1;i<=1;i++){X.strokeRect(i*30-11,-12,22,22);Cc(i*30,-24,8);L([[i*30,10],[i*30,34]]);}break;
+ case 'chart':L([[-40,34],[-40,-36]]);L([[-40,34],[42,34]]);L([[-30,22],[-8,6],[8,14],[36,-28]]);L([[22,-28],[36,-28],[36,-14]]);break;
+ case 'piggy':X.beginPath();X.ellipse(0,4,38,26,0,0,Math.PI*2);X.stroke();L([[-12,-22],[12,-22]]);L([[-22,28],[-22,40]]);L([[22,28],[22,40]]);L([[38,0],[48,-4]]);break;
+ case 'cash':X.strokeRect(-44,-24,88,48);Cc(0,0,14);L([[-36,-16],[-28,-16]]);L([[28,16],[36,16]]);break;
+ case 'toggle':X.beginPath();X.arc(-16,0,22,Math.PI/2,Math.PI*1.5);X.lineTo(16,-22);X.arc(16,0,22,-Math.PI/2,Math.PI/2);X.closePath();X.stroke();X.setLineDash([]);X.beginPath();X.arc(-16+32*d,0,14,0,Math.PI*2);X.fill();break;
+ case 'coin':Cc(0,0,36);Cc(0,0,26);L([[-50,50],[50,-50]]);break;}
+ X.restore();}
+// ---------- TNR mark ----------
+function keyhole(x,y,s,col){X.save();X.translate(x,y);X.scale(s,s);X.fillStyle=col;X.shadowColor=col;X.shadowBlur=18;X.beginPath();X.arc(0,-8,12,0,Math.PI*2);X.fill();X.beginPath();X.moveTo(-6,0);X.lineTo(6,0);X.lineTo(10,22);X.lineTo(-10,22);X.closePath();X.fill();X.restore();}
+function wordmark(x,y,a=1,sz=30){X.save();X.globalAlpha=a;keyhole(x,y-6,0.9,P.cyan);font('Orb',sz,900);X.fillStyle=P.cream;X.textAlign='left';X.textBaseline='middle';X.fillText('TRUTHNOTREALITY',x+24,y);X.restore();}
+// ---------- captions (kinetic, karaoke) ----------
+function caption(t,b){const p=(t-b.t0)/(b.t1-b.t0-GAP);const words=b.say.split(' ');font('Arc',50,800);X.textAlign='left';X.textBaseline='alphabetic';
+ const lines=[];let cur=[];let cw=0;const maxW=780;for(const w of words){const ww=X.measureText(w+' ').width;if(cw+ww>maxW&&cur.length){lines.push(cur);cur=[];cw=0}cur.push(w);cw+=ww}if(cur.length)lines.push(cur);
+ const show=lines.slice(0,4);const y0=1440-(show.length-1)*60;let k=0;const n=words.length;
+ X.save();X.globalAlpha=cl((t-b.t0)*6)*cl((b.t1-t)*6);
+ const pad=22;const boxH=show.length*60+pad;rr(70,y0-58,820,boxH+14,18);X.fillStyle='rgba(11,6,24,.92)';X.fill();
+ show.forEach((ln,li)=>{let x=96;ln.forEach(w=>{const lit=k/n<=p+0.02;X.fillStyle=lit?P.cream:'rgba(246,240,232,.38)';X.fillText(w,x,y0+li*60);x+=X.measureText(w+' ').width;k++;});});X.restore();}
+// ---------- wipes ----------
+function liquidWipe(t,tc,col){const p=(t-tc+0.35)/0.7;if(p<=0||p>=1)return;X.save();X.fillStyle=col;X.beginPath();const fr=p<.5?eio(p*2):1-eio((p-.5)*2);const top=p<.5?H*(1-fr):0, bot=p<.5?H:H*fr;
+ X.moveTo(0,bot);for(let x=0;x<=W;x+=20){X.lineTo(x,top+Math.sin(x/90+t*8)*40*(p<.5?1:-1));}X.lineTo(W,bot);X.closePath();X.fill();X.restore();}
+// ---------- render ----------
+function find(id){return B.find(b=>b.id===id)}
+function at(t,id){const b=find(id);return b&&t>=b.t0&&t<b.t1?b:null}
+window.render=function(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;
+ const b=B.find(b=>t>=b.t0&&t<b.t1)||B[B.length-1];
+ const tw=find('twist'), y0=find('y0'), y10=find('y10'), r0=find('r0'), lf=find('left'), kk=find('kick'), en=find('end');
+ // dolly zoom on twist
+ let zoom=1; if(b.id==='twist'){const q=(t-b.t0)/(b.t1-b.t0);zoom=1+0.6*eio(q);}
+ X.clearRect(0,0,W,H);
+ // ===== HOOK =====
+ if(t<y0.t0){const h1=find('hook1'),h2=find('hook2'),pi=find('pitch'),it=find('intro');
+  font('Orb',36,700);X.fillStyle=P.cyan;X.textAlign='center';X.fillText('GOING VIRAL',W/2,300);
+  const ph=(x)=>cl((t-x)*2.2);
+  if(t<pi.t0)sticker(W/2,520,760,170,-0.05,ph(h2.t0+0.1),P.pink,(w,h)=>{font('Orb',70,900);X.fillStyle=P.cream;X.textAlign='center';X.textBaseline='middle';X.fillText('BY 2036…',0,4)});
+  const tk=[['1 BILLION ROBOTS',P.cyan,-0.06,700],['NOBODY HAS TO WORK',P.org,0.05,870],['MONEY STOPS MATTERING',P.green,-0.03,1040]];
+  if(t<pi.t0)tk.forEach(([s,c,r,y],i)=>sticker(W/2+(i%2?30:-30),y,800,130,r,ph(h2.t0+0.9+i*1.1),c,()=>{font('Orb',50,900);X.fillStyle=P.ink;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,4)}));
+  if(t>=pi.t0&&t<it.t0){const q=(t-pi.t0);if(false){
+   // phone mock of a carousel's last slide (generic, no real branding)
+   const ph2=back(cl(q*1.8));X.save();X.translate(W/2,820);X.scale(ph2,ph2);rr(-230,-420,460,840,54);X.fillStyle='#14101F';X.fill();X.lineWidth=8;X.strokeStyle='#3b3352';X.stroke();
+   rr(-200,-380,400,760,30);X.fillStyle='#F3F0EA';X.fill();font('Arc',26,700);X.fillStyle='#777';X.textAlign='center';X.fillText('slide 7 of 8',0,-330);
+   font('Arc',46,800);X.fillStyle='#111';['Want in early?','Build an','“AI Amazon”','store.'].forEach((l,i)=>X.fillText(l,0,-220+i*58));
+   rr(-150,60,300,90,45);X.fillStyle='#111';X.fill();font('Arc',34,800);X.fillStyle='#fff';X.fillText('DM for the guide',0,118);X.restore();
+   }stamp(W/2,1060,'THE PITCH',P.red,cl((q-1.9)/0.5),-0.2,110);
+   textBlock('Illustration of the post’s sales slides',W/2,1175,800,26,'Arc',500,'rgba(246,240,232,.6)',1.1,'center');}
+  if(t>=it.t0){liquidWipe(t,it.t0+0.3,P.violet)}
+ }
+ // ===== COUNTDOWN =====
+ if(t>=y0.t0-0.4&&t<tw.t0){let yf=0;for(let i=0;i<11;i++){const yb=find('y'+i);if(t>=yb.t0){const q=cl((t-yb.t0)/0.45);yf=i-1+eio(q);if(i===0)yf=0;}}
+  
+  const cur=YRS.findIndex((_,i)=>at(t,'y'+i));const yb=cur>=0?find('y'+cur):find('y10');const [yr,ln,ic]=YRS[cur>=0?cur:10];const q=(t-yb.t0);
+  // giant year
+  
+  sticker(W/2,1180,780,170,(cur%2?0.035:-0.035),cl(q*2.6),cur===10?P.pink:[P.cyan,P.org,P.green][cur%3],(w,h)=>{icon(ic,-w/2+90,0,1,cl(q*2-0.2));X.save();textBlock(ln,-w/2+170,ln.length>26?-8:14,w-200,ln.length>26?40:46,'Arc',800,P.ink,1.05);X.restore();});
+  
+  // progress ticks
+  
+ }
+ // ===== TWIST =====
+ if(b.id==='twist'){const q=(t-b.t0);X.save();X.fillStyle='rgba(5,2,13,.45)';X.fillRect(0,0,W,H);X.restore();X.save();X.translate(W/2,820);const s=1.6-0.6*eio(q/0.8);X.scale(s,s);
+  font('Orb',96,900);X.textAlign='center';X.textBaseline='middle';X.fillStyle=P.cream;X.shadowColor=P.cyan;X.shadowBlur=30;X.globalAlpha=cl(q*3);
+  X.fillText('HE REALLY',0,-120);X.fillText('SAID MOST',0,0);X.fillStyle=P.cyan;X.fillText('OF IT.',0,120);X.restore();
+  stamp(W/2,1150,'RECEIPTS',P.green,cl((q-1.6)/0.5),0.12,80);}
+ // ===== RECEIPTS =====
+ if(t>=r0.t0&&t<lf.t0){font('Orb',34,900);X.fillStyle=P.green;X.textAlign='center';X.fillText('THE RECEIPTS',W/2,290);
+  RC.forEach((r,i)=>{const rb=find('r'+i);if(t<rb.t0)return;const q=t-rb.t0;const active=t<rb.t1;const yy=active?720:430+i*40;const sc=active?1:.42;
+   if(!active&&i<3){/* stacked pinned cards */}
+   const p=cl(q*2.4);X.save();X.translate(0,0);
+   const cx=active?W/2:180+i*90, cy=active?740:470;
+   X.globalAlpha=active?1:.9;
+   if(false){X.save();X.translate(cx,cy);X.scale(active?1:.32,active?1:.32);
+   sticker(0,0,820,560,(i%2?0.03:-0.03),p,P.cream,(w,h)=>{rr(-w/2,-h/2,w,90,22);X.fillStyle=P.ink;X.fill();font('Orb',32,900);X.fillStyle=P.cyan;X.textAlign='left';X.textBaseline='middle';X.fillText(r[0],-w/2+36,-h/2+46);
+    font('Arc',30,700);X.fillStyle='#5a5170';X.fillText(r[1],-w/2+36,-h/2+130);
+    textBlock(r[2],-w/2+36,-h/2+220,w-80,r[2].length>48?50:56,'Arc',800,P.ink,1.12);
+    font('Arc',24,700);X.fillStyle='#8a819e';X.textBaseline='alphabetic';X.fillText('SOURCE: '+r[4],-w/2+36,h/2-34);
+    // pin
+    X.fillStyle=P.pink;X.beginPath();X.arc(0,-h/2-4,16,0,Math.PI*2);X.fill();});
+   X.restore();}X.restore();
+   if(active&&i===3)stamp(W/2,440,'LAST WEEK',P.green,cl((q-1)/0.5),0.06,56);});
+ }
+ // ===== WHAT GOT CUT =====
+ if(t>=lf.t0&&t<kk.t0){const q0=t-lf.t0;X.save();X.globalAlpha=cl(q0*3)*0.85;rr(150,262,780,196,26);X.fillStyle=P.ink;X.fill();X.restore();font('Orb',60,900);X.textAlign='center';X.textBaseline='middle';X.fillStyle=P.cream;X.globalAlpha=cl(q0*3);X.fillText('WHAT THE POST',W/2,330);X.fillStyle=P.red;X.fillText('LEFT OUT',W/2,410);X.globalAlpha=1;
+  CUT.forEach((c,i)=>{const cb=find('c'+i);if(t<cb.t0)return;const q=t-cb.t0;const active=t<cb.t1;
+   if(!active){return;sticker(200+i*340,560,280,90,(i-1)*0.04,1,P.cyan,()=>{font('Orb',26,900);X.fillStyle=P.ink;X.textAlign='center';X.textBaseline='middle';X.fillText(c[0]+' '+c[1],0,3)});return;}
+   if(false)sticker(W/2,830,820,520,(i%2?0.025:-0.025),cl(q*2.4),i===2?P.org:P.cyan,(w,h)=>{font('Orb',140,900);X.fillStyle='rgba(11,6,24,.18)';X.textAlign='right';X.textBaseline='top';X.fillText(c[0],w/2-30,-h/2+10);
+    font('Orb',58,900);X.fillStyle=P.ink;X.textAlign='left';X.textBaseline='alphabetic';X.fillText(c[1],-w/2+40,-h/2+100);
+    textBlock(c[2],-w/2+40,-h/2+190,w-90,42,'Arc',700,P.ink,1.15);
+    X.globalAlpha=cl((q-1.4)*3);rr(-w/2+30,h/2-150,w-60,110,16);X.fillStyle=P.ink;X.fill();textBlock(c[3],-w/2+56,h/2-82,w-110,c[3].length>34?34:40,'Arc',800,i===1?P.red:P.green,1.1);X.globalAlpha=1;});
+   if(i===2)stamp(W/2,1210,'FOLLOW THE $',P.red,cl((q-1.8)/0.5),-0.08,60);});
+  if(t>=lf.t0&&t<find('c0').t0)liquidWipe(t,lf.t0+0.15,P.pink);
+ }
+ // ===== KICKER =====
+ if(b.id==='kick'){const q=t-b.t0;X.save();X.fillStyle='rgba(11,6,24,.82)';X.fillRect(0,0,W,H);X.restore();
+  font('Arc',62,800);X.textAlign='center';X.fillStyle=P.cream;X.globalAlpha=cl(q*3);X.fillText('When someone shows',W/2,640);X.fillText('you the future…',W/2,715);X.globalAlpha=1;
+  // freeze-frame flash
+  if(q>1.2&&q<1.32){X.fillStyle='rgba(255,255,255,.75)';X.fillRect(0,0,W,H);}
+  stamp(W/2,930,'CHECK WHAT',P.org,cl((q-1.2)/0.45),-0.1,78);stamp(W/2,1080,'THEY’RE SELLING',P.org,cl((q-1.55)/0.45),-0.1,62);}
+ // ===== DUE DATE =====
+ if(b.id==='due'){const q=t-b.t0;
+  sticker(W/2,1180,760,150,-0.03,cl(q*2.4),P.pink,()=>{font('Orb',46,900);X.fillStyle=P.cream;X.textAlign='center';X.textBaseline='middle';X.fillText('DUE: BEFORE JAN 1',0,4)});
+  stamp(W/2+170,1000,'WE’LL GRADE IT',P.green,cl((q-1.5)/0.5),0.16,52);}
+ // ===== END =====
+ if(b.id==='end'){const q=t-b.t0;X.save();X.fillStyle='rgba(5,2,13,'+cl(q*2)*0.5+')';X.fillRect(0,0,W,H);X.restore();
+  keyhole(W/2,700,4.5*eo(q*1.5),P.cyan);font('Orb',62,900);X.textAlign='center';X.textBaseline='middle';X.fillStyle=P.cream;X.globalAlpha=cl((q-.4)*3);X.fillText('TRUTHNOTREALITY',W/2,900);
+  font('Arc',44,700);X.fillStyle=P.pink;X.fillText('The truth may not be your reality.',W/2,985);X.globalAlpha=1;}
+ // persistent bug + caption
+ if(b.id!=='end')wordmark(80,200,.85,26);
+ font('Orb',22,700);X.fillStyle='rgba(246,240,232,.5)';X.textAlign='left';if(b.id!=='end')X.fillText('TECH & AI EDITION',104,236);
+ if(b.id!=='end')caption(t,b);
+};
+window.renderCover=function(){X.setTransform(1,0,0,1,0,0);bg(3,0,1);dial(3,4,1);wordmark(80,200,.9,26);
+ // dim and title
+ X.fillStyle='rgba(5,2,13,.55)';X.fillRect(0,0,W,H);
+ font('Orb',84,900);X.textAlign='center';X.textBaseline='middle';X.fillStyle=P.cream;X.shadowColor=P.pink;X.shadowBlur=30;X.fillText('MUSK’S 11',W/2,1260);X.fillText('PREDICTIONS',W/2,1350);X.shadowBlur=0;
+ font('Arc',42,800);X.fillStyle=P.cyan;X.fillText('2026 → 2036 · what he actually said',W/2,1440);
+ // BIG CHECK (finished-video mark, Donni's rule)
+ X.save();X.translate(W/2,820);X.globalAlpha=.96;X.fillStyle=P.green;X.shadowColor=P.green;X.shadowBlur=60;X.beginPath();X.arc(0,0,250,0,Math.PI*2);X.fill();X.shadowBlur=0;
+ X.strokeStyle=P.ink;X.lineWidth=58;X.lineCap='round';X.lineJoin='round';X.beginPath();X.moveTo(-120,10);X.lineTo(-30,100);X.lineTo(135,-85);X.stroke();X.restore();
+};
+document.fonts.load('900 40px Orb').then(()=>document.fonts.load('800 40px Arc')).then(()=>document.fonts.load('700 40px Arc')).then(()=>document.fonts.load('500 40px Arc')).then(()=>document.fonts.load('700 40px Orb')).then(()=>{window.READY=true;render(0)});
+</script></body></html>
